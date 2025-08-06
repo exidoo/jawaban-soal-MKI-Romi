@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Soal 2 - Merge Cell Tabel (Compact)</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .display {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: start;
+      }
+
+      table {
+        border-collapse: collapse;
+        width: 60%;
+        margin: 20px auto;
+      }
+
+      td,
+      th {
+        border: 1px solid #888;
+        padding: 8px 12px;
+        text-align: center;
+      }
+
+      th {
+        background-color: #eee;
+      }
+
+      .teks {
+        text-align: center;
+      }
+
+      #output-table {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="display">
+      <h1 class="teks">Output:</h1>
+      <table id="output-table"></table>
+    </div>
+
+    <script>
+      // Data input dari soal kedua
+      const data = [
+        [0, 1, 2, 3],
+        [0, 3, 1, 2],
+        [1, 2, 3, 4],
+        [2, 3, 1, 4],
+        [0, 2, 2, 3],
+      ];
+
+      // Dapatkan elemen tabel tempat hasil akan ditampilkan
+      const table = document.getElementById('output-table');
+
+      // Tentukan dimensi tabel berdasarkan data input
+      // rows: jumlah baris, diambil dari panjang array data (5)
+      // cols: jumlah kolom, diambil dari panjang sub-array terpanjang
+      const [rows, cols] = [data.length, Math.max(...data.map((r) => r.length))];
+
+      // Buat array 2D "skip" untuk melacak sel mana yang sudah digabungkan
+      // dan tidak perlu dibuat lagi. Setiap elemen diinisialisasi dengan 'false'.
+      const skip = Array.from({ length: rows }, () => Array(cols).fill(false));
+
+      // Fungsi untuk menghitung berapa banyak sel yang bisa digabungkan
+      // dir: arah gabungan ('row' untuk vertikal, 'col' untuk horizontal)
+
+      const getSpan = (baris, kolom, dir) => {
+        // Ambil nilai sel saat ini sebagai patokan
+        const val = data[baris][kolom];
+        let span = 1;
+
+        // Tentukan kondisi untuk loop gabungan, tergantung arahnya
+        const condition =
+          dir === 'row'
+            ? (k) => k < rows && data[k][kolom] === val && !skip[k][kolom] // Kondisi untuk gabungan vertikal
+            : (k) => k < cols && data[baris][k] === val && !skip[baris][k]; // Kondisi untuk gabungan horizontal
+
+        // Lakukan perulangan untuk menghitung jumlah sel yang berdekatan dan memiliki nilai sama
+        for (let k = dir === 'row' ? baris + 1 : kolom + 1; condition(k); k++) {
+          span++;
+          // Tandai sel yang digabungkan di array 'skip' agar tidak diproses lagi
+          if (dir === 'row') skip[k][kolom] = true;
+          else skip[baris][k] = true;
+        }
+
+        return span;
+      };
+
+      // Iterasi seluruh data untuk membangun tabel
+      data.forEach((row, baris) => {
+        // Buat elemen baris (<tr>) untuk setiap sub-array
+        const tr = document.createElement('tr');
+
+        // Iterasi setiap kolom dalam baris
+        for (let kolom = 0; kolom < cols; kolom++) {
+          // Jika sel ini sudah digabungkan (ditandai 'true' di array skip), lewati
+          if (skip[baris][kolom]) continue;
+
+          // Buat elemen sel (<td>) baru
+          const td = document.createElement('td');
+          // Isi sel dengan nilai dari data input
+          td.textContent = data[baris][kolom];
+
+          // Hitung berapa banyak sel yang bisa digabungkan secara vertikal dan horizontal
+          const rowspan = getSpan(baris, kolom, 'row');
+          const colspan = getSpan(baris, kolom, 'col');
+
+          // Terapkan atribut 'rowspan' dan 'colspan' jika nilainya lebih dari 1
+          if (rowspan > 1) td.rowSpan = rowspan;
+          if (colspan > 1) td.colSpan = colspan;
+
+          // Tambahkan sel (<td>) ke baris (<tr>)
+          tr.appendChild(td);
+        }
+
+        // Tambahkan baris (<tr>) ke tabel (<table>)
+        table.appendChild(tr);
+      });
+    </script>
+  </body>
+</html>
